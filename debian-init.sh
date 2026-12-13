@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Debian 12 服务器基础初始化：系统更新、SSH 高位端口、UFW、Fail2ban、
+# Debian 12+ 服务器基础初始化：系统更新、SSH 高位端口、UFW、Fail2ban、
 # 上海时区与时间同步，以及 BBR + fq。
 
 set -Eeuo pipefail
@@ -34,7 +34,12 @@ require_root() {
   # shellcheck disable=SC1091
   source /etc/os-release
   [[ ${ID:-} == "debian" ]] || die "此脚本仅支持 Debian"
-  [[ ${VERSION_ID:-} == "12" ]] || die "此脚本仅针对 Debian 12，当前版本为 ${VERSION_ID:-未知}"
+
+  local version_id=${VERSION_ID:-}
+  local major_version=${version_id%%.*}
+  if ! [[ $major_version =~ ^[0-9]+$ ]] || (( 10#$major_version < 12 )); then
+    die "此脚本仅支持 Debian 12 及以上版本，当前版本为 ${version_id:-未知}"
+  fi
 }
 
 port_is_listening() {
@@ -96,7 +101,7 @@ configure_ssh() {
   done < <(find /etc/ssh -maxdepth 2 -type f \( -path '/etc/ssh/sshd_config' -o -path '/etc/ssh/sshd_config.d/*.conf' \) ! -path "$SSH_DROP_IN" -print0)
 
   backup_file "$SSH_DROP_IN"
-  printf '# 由 debian12-init.sh 管理，请勿手动修改\nPort %s\n' "$port" >"$SSH_DROP_IN"
+  printf '# 由 debian-init.sh 管理，请勿手动修改\nPort %s\n' "$port" >"$SSH_DROP_IN"
 
   /usr/sbin/sshd -t || die "SSH 配置校验失败，备份文件后缀为 .${BACKUP_TAG}.bak"
 }
