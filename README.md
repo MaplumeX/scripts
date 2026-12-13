@@ -4,7 +4,7 @@
 
 ## Debian 服务器初始化
 
-`debian-init.sh` 会完成系统升级、随机 SSH 高位端口、防火墙（交互选择 UFW 或 iptables）、
+`debian-init.sh` 会完成系统升级、可选创建 sudo 用户、随机 SSH 高位端口、防火墙（交互选择 UFW 或 iptables）、
 Fail2ban、上海时区与 Chrony 时间同步，以及 BBR + fq 配置（支持 Debian 12 及以上版本）。
 
 ### 一键运行
@@ -32,10 +32,15 @@ curl -fLO https://raw.githubusercontent.com/MaplumeX/scripts/main/debian-init.sh
 sudo bash debian-init.sh
 ```
 
-运行时会交互式提示选择防火墙（`UFW` 或 `iptables`，默认 `UFW`），也支持通过环境变量跳过交互：
+运行时会交互式提示：
+- 选择防火墙（`UFW` 或 `iptables`，默认 `UFW`）
+- 是否创建新的 `sudo` 用户（输入用户名与两次确认密码，自动安装 `sudo` 并加入 `sudo` 组）
+
+也支持通过环境变量跳过交互：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/MaplumeX/scripts/main/debian-init.sh | sudo FIREWALL=iptables bash
+curl -fsSL https://raw.githubusercontent.com/MaplumeX/scripts/main/debian-init.sh \
+  | sudo FIREWALL=iptables NEW_SUDO_USER=ops NEW_SUDO_PASSWORD='your-password' bash
 ```
 
 首次运行会在 `20000-60000` 中选择一个未监听的随机端口；重复运行会沿用该
